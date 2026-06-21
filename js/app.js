@@ -25,6 +25,10 @@ function init() {
   document.getElementById('navHome').addEventListener('click', () => showTab('home'));
   document.getElementById('navVocab').addEventListener('click', () => showTab('vocab'));
   document.getElementById('btnDemoReset').addEventListener('click', resetDemo);
+  document.getElementById('btnCloseLesson').addEventListener('click', goHome);
+  document.getElementById('btnGoHomeFromComplete').addEventListener('click', goHome);
+  document.getElementById('btnRepeatLesson').addEventListener('click', repeatLesson);
+  document.getElementById('btnGoHomeFromNoHearts').addEventListener('click', goHome);
 }
 
 function resetDemo() {
@@ -61,23 +65,34 @@ function showTab(tab) {
 function renderHome() {
   const path = document.getElementById('lessonPath');
   const ids = Object.keys(LESSONS);
-  path.innerHTML = ids.map((id, i) => {
+  path.innerHTML = '';
+
+  ids.forEach((id, i) => {
     const lesson = LESSONS[id];
     const done = completedLessons.has(id);
     const isFirst = i === 0;
     const prevDone = i === 0 || completedLessons.has(ids[i - 1]);
     const locked = !done && !prevDone && !isFirst;
-    let stateClass = locked ? 'locked' : (done ? 'done' : 'active');
-    let icon = locked ? '🔒' : lesson.emoji;
-    return `
-      <div class="path-row">
-        <button class="lesson-node" ${locked ? 'disabled' : ''} onclick="${locked ? '' : `startLesson('${id}')`}">
-          ${done ? '<span class="crown">👑</span>' : ''}
-          <div class="node-btn ${stateClass}">${icon}</div>
-          <div class="node-label">${lesson.title}</div>
-        </button>
-      </div>`;
-  }).join('');
+    const stateClass = locked ? 'locked' : (done ? 'done' : 'active');
+    const icon = locked ? '🔒' : lesson.emoji;
+
+    const row = document.createElement('div');
+    row.className = 'path-row';
+
+    const btn = document.createElement('button');
+    btn.className = 'lesson-node';
+    btn.disabled = locked;
+    btn.innerHTML = (done ? '<span class="crown">👑</span>' : '') +
+      `<div class="node-btn ${stateClass}">${icon}</div>` +
+      `<div class="node-label">${lesson.title}</div>`;
+
+    if (!locked) {
+      btn.addEventListener('click', () => startLesson(id));
+    }
+
+    row.appendChild(btn);
+    path.appendChild(row);
+  });
 
   document.getElementById('heroXpBar').style.width = Math.min((state.xp / state.xpGoal) * 100, 100) + '%';
   document.getElementById('heroXpLabel').textContent = `${state.xp} / ${state.xpGoal} XP`;
@@ -85,15 +100,19 @@ function renderHome() {
 
 function renderVocabPage() {
   const wrap = document.getElementById('vocabList');
-  wrap.innerHTML = QUICK_VOCAB.map(v => `
-    <div class="vocab-card">
+  wrap.innerHTML = '';
+  QUICK_VOCAB.forEach(v => {
+    const card = document.createElement('div');
+    card.className = 'vocab-card';
+    card.innerHTML = `
       <div class="vocab-icon">${v.icon}</div>
       <div>
         <div class="vocab-sunda">${v.sunda}</div>
         <div class="vocab-indo">${v.indo}</div>
       </div>
-      <div class="vocab-tag">${v.tag}</div>
-    </div>`).join('');
+      <div class="vocab-tag">${v.tag}</div>`;
+    wrap.appendChild(card);
+  });
 }
 
 /* ---------- LESSON FLOW ---------- */
@@ -132,6 +151,7 @@ function renderQuestion() {
   const q = activeQuestions[curQ];
   const area = document.getElementById('questionArea');
   placed = [];
+  area.innerHTML = '';
 
   if (q.type === 'mc') {
     area.innerHTML = `
@@ -139,9 +159,17 @@ function renderQuestion() {
       <div class="question-text">${q.q}</div>
       <div class="word-display">${q.emoji} ${q.word}</div>
       <div class="word-latin">${q.latin || ''}</div>
-      <div class="choices" id="choices">
-        ${q.choices.map(c => `<button class="choice-btn" onclick="checkMC(this, ${JSON.stringify(c)}, ${JSON.stringify(q.answer)})">${c}</button>`).join('')}
-      </div>`;
+      <div class="choices" id="choices"></div>`;
+
+    const choicesWrap = document.getElementById('choices');
+    q.choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = c;
+      btn.addEventListener('click', () => checkMC(btn, c, q.answer));
+      choicesWrap.appendChild(btn);
+    });
+
   } else if (q.type === 'type') {
     area.innerHTML = `
       <div class="question-type">Tulis Jawabannya</div>
@@ -151,7 +179,9 @@ function renderQuestion() {
       <div class="input-wrap">
         <input class="type-input" id="typeInput" placeholder="Ketik jawaban di sini..." autocomplete="off" />
       </div>
-      <button class="btn-primary" id="checkTypeBtn" onclick="checkType()">Periksa</button>`;
+      <button class="btn-primary" id="checkTypeBtn">Periksa</button>`;
+
+    document.getElementById('checkTypeBtn').addEventListener('click', checkType);
     setTimeout(() => {
       const el = document.getElementById('typeInput');
       if (el) {
@@ -159,6 +189,7 @@ function renderQuestion() {
         el.addEventListener('keydown', e => { if (e.key === 'Enter') checkType(); });
       }
     }, 50);
+
   } else if (q.type === 'bank') {
     area.innerHTML = `
       <div class="question-type">Susun Kalimat</div>
@@ -166,10 +197,20 @@ function renderQuestion() {
       <div class="word-display small">${q.emoji} ${q.prompt}</div>
       <div class="bank-hint">Ketuk kata untuk menempatkan</div>
       <div class="word-bank" id="wordBank"><span class="bank-placeholder">Letakkan kata di sini...</span></div>
-      <div class="word-chips" id="wordChips">
-        ${q.words.map((w, i) => `<button class="chip" id="chip${i}" onclick="placeWord(${JSON.stringify(w)}, ${i})">${w}</button>`).join('')}
-      </div>
-      <button class="btn-primary" onclick="checkBank(${JSON.stringify(q.answer)})">Periksa</button>`;
+      <div class="word-chips" id="wordChips"></div>
+      <button class="btn-primary" id="checkBankBtn">Periksa</button>`;
+
+    const chipsWrap = document.getElementById('wordChips');
+    q.words.forEach((w, i) => {
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.id = 'chip' + i;
+      chip.textContent = w;
+      chip.addEventListener('click', () => placeWord(w, i));
+      chipsWrap.appendChild(chip);
+    });
+
+    document.getElementById('checkBankBtn').addEventListener('click', () => checkBank(q.answer));
   }
 }
 
@@ -183,14 +224,14 @@ function placeWord(w, idx) {
   const el = document.createElement('button');
   el.className = 'chip placed';
   el.textContent = w;
-  el.onclick = () => {
+  el.addEventListener('click', () => {
     el.remove();
     chip.classList.remove('placed');
     placed = placed.filter(p => p.idx !== idx);
     if (document.getElementById('wordBank').children.length === 0) {
       document.getElementById('wordBank').innerHTML = '<span class="bank-placeholder">Letakkan kata di sini...</span>';
     }
-  };
+  });
   bank.appendChild(el);
 }
 
@@ -257,12 +298,15 @@ function showFeedback(correct, msg, sub) {
   document.getElementById('feedbackMsg').textContent = msg;
   document.getElementById('feedbackSub').textContent = sub;
   const btn = document.getElementById('btnContinue');
-  btn.onclick = nextQuestion;
+  const newBtn = btn.cloneNode(true);
+  btn.parentNode.replaceChild(newBtn, btn);
+
   if (!correct && state.hearts <= 0) {
-    btn.textContent = 'Selesai';
-    btn.onclick = () => { hideFeedback(); showNoHearts(); };
+    newBtn.textContent = 'Selesai';
+    newBtn.addEventListener('click', () => { hideFeedback(); showNoHearts(); });
   } else {
-    btn.textContent = 'Teraskeun';
+    newBtn.textContent = 'Teraskeun';
+    newBtn.addEventListener('click', nextQuestion);
   }
   setTimeout(() => fb.classList.add('show'), 10);
 }
