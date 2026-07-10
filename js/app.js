@@ -24,6 +24,7 @@ function init() {
   updateTopbar();
   document.getElementById('navHome').addEventListener('click', () => showTab('home'));
   document.getElementById('navVocab').addEventListener('click', () => showTab('vocab'));
+  document.getElementById('navProfile').addEventListener('click', () => showTab('profile'));
   document.getElementById('btnDemoReset').addEventListener('click', resetDemo);
   document.getElementById('btnCloseLesson').addEventListener('click', goHome);
   document.getElementById('btnGoHomeFromComplete').addEventListener('click', goHome);
@@ -58,6 +59,7 @@ function showTab(tab) {
   document.getElementById('nav' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
   if (tab === 'home') showScreen('home');
   if (tab === 'vocab') showScreen('vocab');
+  if (tab === 'profile') showScreen('profile');
 }
 
 /* ---------- HOME / PATH RENDERING ---------- */
