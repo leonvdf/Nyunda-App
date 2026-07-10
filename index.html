@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -94,6 +95,67 @@
       <div id="vocabList"></div>
       <div style="height:70px"></div>
     </section>
+
+    <!-- PROFILE SCREEN -->
+    <section class="screen" id="screen-profile" aria-label="Profil">
+      <h2 class="section-title" style="padding-top:16px">Profil</h2>
+
+      <!-- Tentang Pengembang -->
+      <div class="profile-card">
+        <div class="profile-card-header">
+          <div class="profile-icon-circle icon-primary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="profile-card-title">Tentang Pengembang</div>
+        </div>
+        <div class="dev-name">Fadli Aditama</div>
+        <div class="dev-status">Siswa SMA</div>
+        <p class="profile-text">Nyunda dibuat sebagai media pembelajaran Bahasa Sunda yang interaktif dan mudah dipahami oleh pelajar maupun masyarakat umum.</p>
+      </div>
+
+      <!-- Sumber Materi -->
+      <div class="profile-card">
+        <div class="profile-card-header">
+          <div class="profile-icon-circle icon-accent" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div class="profile-card-title">Sumber Materi</div>
+        </div>
+        <ul class="source-list">
+          <li>Buku Bahasa Sunda Kurikulum Merdeka</li>
+          <li>Materi pembelajaran dari sekolah</li>
+          <li>Kamus Bahasa Sunda</li>
+          <li>Referensi pendidikan yang relevan</li>
+        </ul>
+      </div>
+
+      <!-- Tujuan Aplikasi -->
+      <div class="profile-card">
+        <div class="profile-card-header">
+          <div class="profile-icon-circle icon-gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+          </div>
+          <div class="profile-card-title">Tujuan Aplikasi</div>
+        </div>
+        <p class="profile-text">Nyunda bertujuan membantu pengguna belajar Bahasa Sunda melalui latihan interaktif dengan konsep yang menyenangkan seperti Duolingo sehingga proses belajar menjadi lebih mudah dan menarik.</p>
+      </div>
+
+      <!-- Versi Aplikasi -->
+      <div class="profile-card version-card">
+        <div class="profile-card-header no-margin">
+          <div class="profile-icon-circle icon-berry small" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </div>
+          <div class="profile-card-title">Versi Aplikasi</div>
+          <div class="version-value">Version 1.0.0</div>
+        </div>
+      </div>
+
+      <!-- Hak Cipta -->
+      <div class="copyright-footer">&copy; 2026 Fadli Aditama. All Rights Reserved.</div>
+
+      <div style="height:70px"></div>
+    </section>
   </div>
 
   <!-- FEEDBACK BANNER -->
@@ -116,6 +178,10 @@
     <button class="nav-btn" id="navVocab">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       Kamus
+    </button>
+    <button class="nav-btn" id="navProfile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profil
     </button>
   </nav>
 
